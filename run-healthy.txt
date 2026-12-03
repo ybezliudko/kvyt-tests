@@ -1,0 +1,73 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\EVG\projects\kvyt-tests\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\EVG\projects\kvyt-tests
+plugins: anyio-4.16.0
+collecting ... collected 3 items
+
+tests/test_01_bookings.py::test_buy_one_seat_from_hold_to_sold [test-e2956ad6] зареєстровано, user_id=f401dc7b-47e9-42eb-86aa-bbabed76af6b, email=test-e2956ad6@example.com
+[test-e2956ad6] GET /api/v1/events -> 200  trace_id=2c5cf6e9-1574-4b02-92ff-36ba4b9d4be0
+[test-e2956ad6] GET /api/v1/events/ab9e458f-0e9a-517a-ad28-cda5154f629d/sessions -> 200  trace_id=d1ad8ed9-26db-44ee-856a-6385cfff0496
+[test-e2956ad6] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=2b4824c8-1f7b-448b-a7e3-54c1b5e067df
+  Місце: ряд A, №2, ціна 1100 грн, seat_id=c92c1a57-08ae-53ba-99fb-4db1e1f8fa59, session_id=1ffae0a8-3e11-5d87-9f9d-f782efbf1d46
+[test-e2956ad6] POST /api/v1/bookings -> 201 booking_id=66722b14-19b6-41e1-8630-0fa214ab203f  trace_id=4b11133d-c363-4957-b910-a040ef815031
+  [OK] створення: код відповіді: 201
+  [OK] створення: статус броні: 'HELD'
+  [OK] створення: ціна місця: 1100
+  [OK] створення: total_uah: 1100
+  [OK] створення: місця в броні: ['c92c1a57-08ae-53ba-99fb-4db1e1f8fa59']
+[test-e2956ad6] POST /api/v1/bookings/66722b14-19b6-41e1-8630-0fa214ab203f/confirm -> 200  trace_id=980c90cd-f676-4322-8f52-04e91ad6c697
+  [OK] confirm: код відповіді: 200
+  [OK] confirm: статус броні: 'CONFIRMED'
+  [OK] confirm: total_uah: 1100
+[test-e2956ad6] GET /api/v1/bookings -> 200 броней у списку: 1  trace_id=e50f941f-5ec6-46b3-b535-96230310deb6
+  [OK] список: кількість броней: 1
+  [OK] список: id броні: '66722b14-19b6-41e1-8630-0fa214ab203f'
+  [OK] список: статус броні: 'CONFIRMED'
+[test-e2956ad6] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=78ee5823-5e5a-4b00-927f-a39517c255f2
+  [OK] стан місця після confirm: 'sold'
+[test-e2956ad6] POST /api/v1/bookings/66722b14-19b6-41e1-8630-0fa214ab203f/cancel -> 200  trace_id=553671ba-1d02-4de7-abe0-1992eb702341
+PASSED
+tests/test_02_conflict.py::test_second_customer_cannot_hold_an_already_held_seat [перший: test-4fffd1f9] зареєстровано, user_id=48ed10cb-e336-480f-9f38-69be628905e5, email=test-4fffd1f9@example.com
+[перший: test-4fffd1f9] GET /api/v1/events -> 200  trace_id=d671cf22-5e06-4446-b12a-803209ec3dd3
+[перший: test-4fffd1f9] GET /api/v1/events/ab9e458f-0e9a-517a-ad28-cda5154f629d/sessions -> 200  trace_id=3723cad5-3477-4a0d-8a4a-50f4df8b8cfa
+[перший: test-4fffd1f9] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=e56038e4-db3c-48d7-9037-1f5abd57bae0
+  Місце: ряд A, №2, seat_id=c92c1a57-08ae-53ba-99fb-4db1e1f8fa59, session_id=1ffae0a8-3e11-5d87-9f9d-f782efbf1d46
+[перший: test-4fffd1f9] POST /api/v1/bookings -> 201 booking_id=d4f8d684-711a-4102-8f2a-ee65458ae23c  trace_id=7fe1164a-9d4c-4635-9b43-586f069dc822
+  [OK] перший: створення, код відповіді: 201
+[другий: test-53380383] зареєстровано, user_id=bb50234a-83e0-49c8-aa82-39cf626f42bb, email=test-53380383@example.com
+[другий: test-53380383] POST /api/v1/bookings -> 409
+    тіло: {"error":{"code":"seat_already_held","message":"Seat 2 in row A is on hold","trace_id":"5851d493-af11-4220-b2fe-c2f40d52a736"}}  trace_id=5851d493-af11-4220-b2fe-c2f40d52a736
+  [OK] другий: код відповіді: 409
+  [OK] другий: error.code: 'seat_already_held'
+  error.message: 'Seat 2 in row A is on hold'
+  [OK] другий: error.trace_id збігається із заголовком X-Trace-Id: '5851d493-af11-4220-b2fe-c2f40d52a736'
+[перший: test-4fffd1f9] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=1790cd5e-5ec6-4305-aad2-40db6aa38d3b
+  [OK] стан місця після відмови: 'held'
+[перший: test-4fffd1f9] GET /api/v1/bookings/d4f8d684-711a-4102-8f2a-ee65458ae23c -> 200  trace_id=e5212936-46e2-4a77-98bf-df03fa48b18e
+  [OK] статус броні першого: 'HELD'
+[другий: test-53380383] GET /api/v1/bookings -> 200 броней у списку: 0  trace_id=aeb4856f-2c8e-4325-8073-7854dd0d8840
+  [OK] кількість броней другого: 0
+[перший: test-4fffd1f9] POST /api/v1/bookings/d4f8d684-711a-4102-8f2a-ee65458ae23c/cancel -> 200  trace_id=bba2ef54-3a06-4b31-a656-fe7ba940ce20
+PASSED
+tests/test_03_booking_cancellation.py::test_cancel_booking_releases_seat [test-dfc0e72b] зареєстровано, user_id=7d414769-060e-4270-b2ec-bc73ab4afcba, email=test-dfc0e72b@example.com
+[test-dfc0e72b] GET /api/v1/events -> 200  trace_id=dbe4efa5-3d6f-43e1-8e6a-2899e90e4440
+[test-dfc0e72b] GET /api/v1/events/ab9e458f-0e9a-517a-ad28-cda5154f629d/sessions -> 200  trace_id=3316768d-9a01-4d08-bf95-47226ecd9bdd
+[test-dfc0e72b] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=61543b27-ba41-402b-9d97-86d80a7005c6
+  Місце: ряд A, №2, seat_id=c92c1a57-08ae-53ba-99fb-4db1e1f8fa59, session_id=1ffae0a8-3e11-5d87-9f9d-f782efbf1d46
+[test-dfc0e72b] POST /api/v1/bookings -> 201 booking_id=db6f44f7-2cad-445b-8935-a923a52885e3  trace_id=cd2e5fcc-f3e8-4f6e-8170-cfd6f9596076
+  [OK] створення: код відповіді: 201
+  [OK] створення: статус броні: 'HELD'
+[test-dfc0e72b] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=fbf63d24-7b11-4fcc-b4af-d46769606ccf
+  [OK] створення: стан місця: 'held'
+[test-dfc0e72b] POST /api/v1/bookings/db6f44f7-2cad-445b-8935-a923a52885e3/cancel -> 200  trace_id=7b9d6535-9bed-4922-bd48-936deb400833
+  [OK] cancel: код відповіді: 200
+  [OK] cancel: статус броні: 'CANCELLED'
+[test-dfc0e72b] GET /api/v1/bookings/db6f44f7-2cad-445b-8935-a923a52885e3 -> 200  trace_id=6e64378c-6480-4dda-89e3-502957b66375
+  [OK] після cancel: статус броні в GET: 'CANCELLED'
+[test-dfc0e72b] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=5fa83fcc-f016-435c-b74d-0a7b0593e4ad
+  [OK] після cancel: стан місця: 'available'
+[test-dfc0e72b] DELETE /api/v1/bookings/db6f44f7-2cad-445b-8935-a923a52885e3 -> 204  trace_id=62db3f5f-9ff9-49a5-9fc5-1780789dcc1e
+PASSED
+
+============================== 3 passed in 4.32s ==============================

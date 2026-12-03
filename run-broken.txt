@@ -1,0 +1,92 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\EVG\projects\kvyt-tests\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\EVG\projects\kvyt-tests
+plugins: anyio-4.16.0
+collecting ... collected 3 items
+
+tests/test_01_bookings.py::test_buy_one_seat_from_hold_to_sold [test-d0f10046] зареєстровано, user_id=683eacdf-22b3-41a0-b320-ccd395b54b40, email=test-d0f10046@example.com
+[test-d0f10046] GET /api/v1/events -> 200  trace_id=dd24d3de-3eb9-471f-8f82-fe059d038f09
+[test-d0f10046] GET /api/v1/events/ab9e458f-0e9a-517a-ad28-cda5154f629d/sessions -> 200  trace_id=bdeb4f04-6eaf-436b-a3f1-920a68d20b6d
+[test-d0f10046] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=236456f1-e9eb-4f68-b59f-c9af454c4f98
+  Місце: ряд A, №2, ціна 1100 грн, seat_id=c92c1a57-08ae-53ba-99fb-4db1e1f8fa59, session_id=1ffae0a8-3e11-5d87-9f9d-f782efbf1d46
+[test-d0f10046] POST /api/v1/bookings -> 201 booking_id=60666059-0ef0-4882-acbb-f267a684a2c7  trace_id=a1edea7a-172c-4053-a5c6-46347b154eca
+  [OK] створення: код відповіді: 201
+  [OK] створення: статус броні: 'HELD'
+  [FAIL] створення: ціна місця: 800 (очікувалось 1100)
+[test-d0f10046] POST /api/v1/bookings/60666059-0ef0-4882-acbb-f267a684a2c7/cancel -> 200  trace_id=35ea919c-8405-4db4-aa9f-5bab10ee4264
+FAILED
+tests/test_02_conflict.py::test_second_customer_cannot_hold_an_already_held_seat [перший: test-314dc254] зареєстровано, user_id=37216fe8-b117-48c4-a29b-3fcd21a72462, email=test-314dc254@example.com
+[перший: test-314dc254] GET /api/v1/events -> 200  trace_id=0ff4dd8b-6d0b-4e7c-aa56-bb40389f153d
+[перший: test-314dc254] GET /api/v1/events/ab9e458f-0e9a-517a-ad28-cda5154f629d/sessions -> 200  trace_id=9d398ad5-ade1-4cc7-a3e6-cc7083aaac59
+[перший: test-314dc254] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=f09998ae-8bc8-4859-8a7b-28cdaa341e6f
+  Місце: ряд A, №2, seat_id=c92c1a57-08ae-53ba-99fb-4db1e1f8fa59, session_id=1ffae0a8-3e11-5d87-9f9d-f782efbf1d46
+[перший: test-314dc254] POST /api/v1/bookings -> 201 booking_id=ed56246c-1346-40d4-a72c-a3ca33de1bb0  trace_id=867f2c3a-c3d5-4ae7-9f41-b5cd4a6ec12f
+  [OK] перший: створення, код відповіді: 201
+[другий: test-82014506] зареєстровано, user_id=1363e96a-e1ca-4222-9b0d-f09eff14ad9d, email=test-82014506@example.com
+[другий: test-82014506] POST /api/v1/bookings -> 409
+    тіло: {"error":{"code":"seat_already_held","message":"Seat 2 in row A is on hold","trace_id":"1662f84d-a8cc-4cb8-b1b6-c138704a565d"}}  trace_id=1662f84d-a8cc-4cb8-b1b6-c138704a565d
+  [OK] другий: код відповіді: 409
+  [OK] другий: error.code: 'seat_already_held'
+  error.message: 'Seat 2 in row A is on hold'
+  [OK] другий: error.trace_id збігається із заголовком X-Trace-Id: '1662f84d-a8cc-4cb8-b1b6-c138704a565d'
+[перший: test-314dc254] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=8f759c1b-b514-4a4a-86df-d5b6169bbd92
+  [OK] стан місця після відмови: 'held'
+[перший: test-314dc254] GET /api/v1/bookings/ed56246c-1346-40d4-a72c-a3ca33de1bb0 -> 200  trace_id=01109f79-eef1-4d87-91a1-53b6f97dc22d
+  [OK] статус броні першого: 'HELD'
+[другий: test-82014506] GET /api/v1/bookings -> 200 броней у списку: 0  trace_id=151ca18d-408d-4caf-9a16-ce2544d58a30
+  [OK] кількість броней другого: 0
+[перший: test-314dc254] POST /api/v1/bookings/ed56246c-1346-40d4-a72c-a3ca33de1bb0/cancel -> 200  trace_id=467fb4ad-ab18-44fe-8762-6f9b5be8a659
+PASSED
+tests/test_03_booking_cancellation.py::test_cancel_booking_releases_seat [test-d2a32aa1] зареєстровано, user_id=c92cf12a-0cc8-4c69-bfae-6ac182581016, email=test-d2a32aa1@example.com
+[test-d2a32aa1] GET /api/v1/events -> 200  trace_id=169767b7-30f8-4d71-b7b8-646f3bd7a513
+[test-d2a32aa1] GET /api/v1/events/ab9e458f-0e9a-517a-ad28-cda5154f629d/sessions -> 200  trace_id=61ae3db2-5306-4e0a-90f3-9a7965a4851f
+[test-d2a32aa1] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=dcf9e20b-d534-42a4-9d56-04406cf8d25f
+  Місце: ряд A, №2, seat_id=c92c1a57-08ae-53ba-99fb-4db1e1f8fa59, session_id=1ffae0a8-3e11-5d87-9f9d-f782efbf1d46
+[test-d2a32aa1] POST /api/v1/bookings -> 201 booking_id=9347a49c-8bc4-4a88-8268-76c84cb8ee61  trace_id=7e8c805f-677a-4b0e-95c0-132e43d1e40f
+  [OK] створення: код відповіді: 201
+  [OK] створення: статус броні: 'HELD'
+[test-d2a32aa1] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=14986bac-71b8-4117-b3a9-2583912aa7aa
+  [OK] створення: стан місця: 'held'
+[test-d2a32aa1] POST /api/v1/bookings/9347a49c-8bc4-4a88-8268-76c84cb8ee61/cancel -> 200  trace_id=afa0ce7a-c258-4b0e-890e-55f184e616c6
+  [OK] cancel: код відповіді: 200
+  [OK] cancel: статус броні: 'CANCELLED'
+[test-d2a32aa1] GET /api/v1/bookings/9347a49c-8bc4-4a88-8268-76c84cb8ee61 -> 200  trace_id=1fd5f3f8-f048-4ef5-b416-feb8effad8b3
+  [OK] після cancel: статус броні в GET: 'CANCELLED'
+[test-d2a32aa1] GET /api/v1/sessions/1ffae0a8-3e11-5d87-9f9d-f782efbf1d46/seats -> 200  trace_id=3cdf19d2-34c8-4553-9fdc-4299793826ae
+  [OK] після cancel: стан місця: 'available'
+[test-d2a32aa1] DELETE /api/v1/bookings/9347a49c-8bc4-4a88-8268-76c84cb8ee61 -> 204  trace_id=b5158e42-498b-46c8-8bbc-f17bb2ea847f
+PASSED
+
+================================== FAILURES ===================================
+_____________________ test_buy_one_seat_from_hold_to_sold _____________________
+
+    def test_buy_one_seat_from_hold_to_sold():
+        client = new_customer()
+        session_id, seat = free_seat(client)
+        print(f"  Місце: ряд {seat['row_label']}, №{seat['seat_number']}, ціна {seat['price_uah']} грн, "
+              f"seat_id={seat['id']}, session_id={session_id}")
+        r = client.post("/bookings", json={"session_id": session_id, "seat_ids": [seat["id"]]})
+        check("створення: код відповіді", r.status_code, 201)
+        booking = r.json()
+        try:
+            check("створення: статус броні", booking["status"], "HELD")
+>           check("створення: ціна місця", booking["items"][0]["price_uah"], seat["price_uah"])
+
+tests\test_01_bookings.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+description = 'створення: ціна місця', actual = 800, expected = 1100
+
+    def check(description, actual, expected):
+        """Перевірка, яка друкує фактичне значення, а не мовчить, коли все добре."""
+        ok = actual == expected
+        print(f"  [{'OK' if ok else 'FAIL'}] {description}: {actual!r}" + ("" if ok else f" (очікувалось {expected!r})"))
+>       assert ok, f"{description}: отримано {actual!r}, очікувалось {expected!r}"
+               ^^
+E       AssertionError: створення: ціна місця: отримано 800, очікувалось 1100
+
+tests\helpers.py:68: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_01_bookings.py::test_buy_one_seat_from_hold_to_sold - Asser...
+========================= 1 failed, 2 passed in 4.46s =========================
