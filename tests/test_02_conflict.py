@@ -9,7 +9,12 @@ def test_second_customer_cannot_hold_an_already_held_seat():
     r = first.post("/bookings", json={"session_id": session_id, "seat_ids": [seat["id"]]})
     check("перший: створення, код відповіді", r.status_code, 201)
     first_booking = r.json()
+    second_booking_id = None  #броні другого поки немає
     try:
+        # Якщо сервер помилково відповів 201, у змінну записується id створеної броні ДРУГОГО покупця
+        if r.status_code == 201:
+            second_booking_id = r.json()["id"]
+        
         # Другий покупець бронює те саме місце. free_seat тут не викликаємо:
         # він повернув би вже інше вільне місце, а нам потрібне саме зайняте.
         second = new_customer("другий")
@@ -30,4 +35,6 @@ def test_second_customer_cannot_hold_an_already_held_seat():
         check("статус броні першого", first.get(f"/bookings/{first_booking['id']}").json()["status"], "HELD")
         check("кількість броней другого", len(second.get("/bookings").json()), 0)
     finally:
-        first.post(f"/bookings/{first_booking['id']}/cancel")
+        first.post(f"/bookings/{first_booking['id']}/cancel") # Прибирання - скасовуємо бронь першого покупця
+        if second_booking_id:
+            second.post(f"/bookings/{second_booking_id}/cancel") # Якщо Друга бронь не None, скасовуємо її теж
